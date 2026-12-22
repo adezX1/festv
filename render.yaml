@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: holiday-wishes
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /ping
