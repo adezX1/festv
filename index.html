@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A holiday surprise for you</title>
+<meta property="og:title" content="🎄 A holiday surprise for you!">
+<meta property="og:description" content="Tap to open your greeting, then send your own.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#10245a;color:#fff;font-family:system-ui,sans-serif;text-align:center;overflow-x:hidden}
+main{max-width:28rem;margin:auto;padding:4rem 1rem 11rem;position:relative}
+h1{font:700 2.6rem/1.15 Georgia,serif;margin:0;color:#ffd46b;overflow-wrap:anywhere}
+h2{font:700 2.8rem/1.15 Georgia,serif;margin:1.5rem 0 .5rem}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.count div{background:#fff;color:#10245a;border-radius:3rem 3rem .6rem .6rem;padding:1.2rem 0 .6rem}
+.count b{display:block;font-size:1.8rem;font-variant-numeric:tabular-nums}
+.art{font-size:5rem;margin:.5rem}
+p{font-size:1.15rem;line-height:1.6}
+footer{opacity:.7;margin-top:2rem}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:.7rem .7rem calc(.7rem + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+input,button,a.b{font:700 1rem system-ui;border-radius:2rem;padding:.9rem 1.1rem;border:0;text-decoration:none}
+input{flex:1;min-width:0;border:2px solid #10245a}
+button,a.b{background:#c4213f;color:#fff;cursor:pointer}
+a.wa{background:#12753a!important}
+#sound{position:fixed;top:1rem;right:1rem;z-index:2}
+.flake{position:fixed;top:-2rem;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.flake{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<button id="sound" aria-label="Play music">🔈</button>
+<main>
+<h1 id="who"></h1>
+<p>is wishing you</p>
+<p id="label"></p>
+<div class="count" id="count"></div>
+<h2 id="title"></h2>
+<div class="art" id="art"></div>
+<p>May your home be warm, your table full and your new year kind to you and everyone you love. ❤️</p>
+<footer>Made by Adez Tech 🎄</footer>
+</main>
+<div id="bar">
+<input id="name" maxlength="30" placeholder="Enter your name" aria-label="Your name">
+<button id="go">Create my greeting</button>
+<a class="b wa" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a>
+<a class="b" id="fb" target="_blank" rel="noopener">Facebook</a>
+<button id="new">Make my own</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const name=(q.get("n")||"").replace(/-/g," ").trim().slice(0,30);
+$("who").textContent=name||"Your name";
+const mode=own=>{$("name").hidden=$("go").hidden=!own;$("wa").hidden=$("fb").hidden=$("new").hidden=own};
+mode(!name);
+const link=location.origin+location.pathname+"?n="+encodeURIComponent(name.replace(/\s+/g,"-"));
+$("wa").href="https://wa.me/?text="+encodeURIComponent(`🤗 Have you seen this?\n*${name}* sent you a surprise message\n👇👇👇\n${link}`);
+$("fb").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link);
+$("go").onclick=()=>{const v=$("name").value.trim().replace(/\s+/g,"-");if(v)location.search="?n="+encodeURIComponent(v);else $("name").focus()};
+$("name").onkeydown=e=>{if(e.key==="Enter")$("go").click()};
+$("new").onclick=()=>{mode(true);$("name").focus()};
+function tick(){
+const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+const ny=(m===11&&d>=25)||(m===0&&d<=7),here=m===0&&d<=7;
+const target=ny?new Date(m===11?y+1:y,0,1):new Date(y,11,25);
+const s=Math.max(0,Math.floor((target-now)/1000));
+$("label").textContent=here?"Welcome to "+y+"! 🥳":(ny?"New Year "+(y+1):"Christmas")+" is coming in";
+$("count").hidden=here;
+$("title").textContent=ny?"Happy New Year":"Merry Christmas & Happy New Year";
+$("art").textContent=ny?"🎆🥂":"🎅🦌";
+$("count").innerHTML=[[s/86400,"days"],[s/3600%24,"hours"],[s/60%60,"mins"],[s%60,"secs"]].map(([v,l])=>`<div><b>${Math.floor(v)}</b>${l}</div>`).join("")}
+tick();setInterval(tick,1000);
+for(let i=0;i<18;i++){const f=document.createElement("span");f.className="flake";f.textContent="❄";f.style.cssText=`left:${Math.random()*96}vw;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*10}s`;document.body.append(f)}
+const music=new Audio("song.mp3");music.loop=true;
+$("sound").onclick=()=>{
+if(!music.paused){music.pause();$("sound").textContent="🔈";return}
+music.play().then(()=>$("sound").textContent="🔊").catch(()=>alert("Add song.mp3 next to index.html"))};
+</script>
+</body>
+</html>
